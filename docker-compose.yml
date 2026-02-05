@@ -1,0 +1,33 @@
+services:
+    rustfs-repro:
+      image: rustfs/rustfs:latest
+      container_name: rustfs-repro
+      restart: unless-stopped
+      command:
+        - "--address"
+        - ":3900"
+        - "--console-enable"
+        - "--access-key"
+        - "${RUSTFS_ACCESS_KEY:-dev_admin}"
+        - "--secret-key"
+        - "${RUSTFS_SECRET_KEY:-dev_password_123}"
+        - "/data"
+      environment:
+        RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-dev_admin}
+        RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-dev_password_123}
+        RUSTFS_CONSOLE_ENABLE: "true"
+      volumes:
+        - rustfs_repro_dev_data:/data
+      ports:
+        - "9000:3900"
+        - "9001:9001"
+      healthcheck:
+        test: ["CMD", "curl", "-f", "http://localhost:3900/health"]
+        interval: 10s
+        timeout: 5s
+        retries: 3
+        start_period: 15s
+
+volumes:
+  rustfs_repro_dev_data:
+    driver: local
